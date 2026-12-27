@@ -407,14 +407,16 @@ a:focus-visible,.copy:focus-visible{outline:2px solid var(--gold);outline-offset
 document.querySelectorAll('.copy').forEach(function(b){
   b.addEventListener('click', function(){
     var v = b.getAttribute('data-copy');
-    function done(ok){ b.textContent = ok ? '복사됨 ✓' : '직접 복사'; setTimeout(function(){ b.textContent='복사'; }, 1600); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(v).then(function(){done(true);}, function(){done(false);});
-    } else {
-      var t=document.createElement('textarea'); t.value=v; document.body.appendChild(t); t.select();
+    function done(ok){ b.textContent = ok ? '복사됨 ✓' : '길게 눌러 복사'; setTimeout(function(){ b.textContent='복사'; }, 1800); }
+    function fallback(){
+      var t=document.createElement('textarea'); t.value=v; t.style.position='fixed'; t.style.opacity='0';
+      document.body.appendChild(t); t.focus(); t.select();
       var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
       document.body.removeChild(t); done(ok);
     }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(function(){done(true);}, fallback);
+    } else { fallback(); }
   });
 });
 </script>
